@@ -1,6 +1,6 @@
 {
   "name": "shift-report",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Summarize weekly shift hours from a CSV file (demo data)",
   "type": "module",
   "bin": { "shift-report": "bin/shift-report.js" },
