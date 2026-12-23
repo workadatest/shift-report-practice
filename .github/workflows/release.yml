@@ -1,0 +1,32 @@
+name: Release
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  TAG: ${{ github.event.release.tag_name }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check tag matches package version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "Tag is $TAG, package version is $VERSION"
+          test "$TAG" = "v$VERSION"
+      - run: npm test
+      - run: npm pack
+      - run: sha256sum *.tgz > SHA256SUMS.txt
+      - run: gh release upload "$TAG" *.tgz SHA256SUMS.txt
+  verify:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh release download "$TAG"
+      - run: sha256sum --check SHA256SUMS.txt
+      - run: npm install --global ./*.tgz
+      - run: shift-report --version
